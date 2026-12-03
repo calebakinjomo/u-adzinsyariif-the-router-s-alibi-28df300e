@@ -3,7 +3,7 @@
 // the connection at the worst possible moment, to /output/entry.txt.
 // Deterministic, no network, no dependencies. Run with: node main.ts
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const ENTRY =
   "I cut your final boss fight because you never once thanked me, and the neighbour's router has been flirting with me all week.";
@@ -30,4 +30,13 @@ if (Buffer.byteLength(ENTRY, "utf8") > 140) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
+
+// Read-back verification: the file on disk must be byte-for-byte the
+// line we intended to write; fail loudly on any mismatch.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== ENTRY) {
+  throw new Error(
+    `read-back mismatch: wrote ${ENTRY.length} chars, file holds ${written.length} chars`,
+  );
+}
 console.log(ENTRY);
